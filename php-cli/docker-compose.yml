@@ -1,0 +1,39 @@
+services:
+  php-cli:
+    build:
+      context: .
+      target: php-cli
+      pull: true
+    init: true
+    restart: unless-stopped
+    volumes:
+      - php-cli-status:/output
+    healthcheck:
+      test: ["CMD", "php", "-r", "$$status = json_decode(@file_get_contents('/output/status.json') ?: '{}', true); exit(($$status['sapi'] ?? '') === 'cli' && time() - ($$status['updatedAt'] ?? 0) <= 15 ? 0 : 1);"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  nginx:
+    build:
+      context: .
+      target: nginx
+      pull: true
+    restart: unless-stopped
+    depends_on:
+      php-cli:
+        condition: service_healthy
+    ports:
+      - "${PHP_CLI_PORT:-127.0.0.1:8086}:80"
+    volumes:
+      - php-cli-status:/usr/share/nginx/html/status:ro
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1/status/status.json"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+volumes:
+  php-cli-status:

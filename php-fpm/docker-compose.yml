@@ -1,0 +1,31 @@
+services:
+  php-fpm:
+    build:
+      context: .
+      target: php-fpm
+      pull: true
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "php", "-r", "$$socket = @fsockopen('127.0.0.1', 9000); exit($$socket ? 0 : 1);"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  nginx:
+    build:
+      context: .
+      target: nginx
+      pull: true
+    restart: unless-stopped
+    depends_on:
+      php-fpm:
+        condition: service_healthy
+    ports:
+      - "${PHP_FPM_PORT:-127.0.0.1:8085}:80"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s

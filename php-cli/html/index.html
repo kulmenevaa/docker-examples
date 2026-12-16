@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>PHP CLI — проверка</title>
+        <style>
+            body {
+                max-width: 720px;
+                margin: 10vh auto;
+                padding: 24px;
+                font: 18px/1.6 system-ui;
+                color: #27314c;
+                background: #f3f4fa;
+            }
+
+            main {
+                padding: 32px;
+                border: 1px solid #d5daeb;
+                border-radius: 16px;
+                background: white;
+            }
+
+            pre {
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+                font-size: 15px;
+            }
+
+            a {
+                color: #4a56a4;
+            }
+
+            #status {
+                font-weight: 700;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>PHP CLI</h1>
+            <p id="status" role="status">Проверяем процесс…</p>
+            <p>Фоновый PHP-скрипт обновляет состояние каждые 5 секунд.</p>
+            <pre id="details"></pre>
+            <a href="/status/status.json">Состояние в JSON</a>
+        </main>
+        <script>
+            async function check() {
+                const status = document.querySelector('#status');
+
+                try {
+                    const response = await fetch('/status/status.json', { cache: 'no-store' });
+
+                    if (!response.ok) {
+                        throw new Error();
+                    }
+
+                    const data = await response.json();
+                    document.querySelector('#details').textContent = JSON.stringify(data, null, 2);
+
+                    if (data.sapi !== 'cli' || data.status !== 'ok' || Date.now() / 1000 - data.updatedAt > 15) {
+                        throw new Error();
+                    }
+
+                    status.textContent = 'OK — PHP CLI выполняет скрипт';
+                } catch {
+                    status.textContent = 'Ошибка — PHP CLI не обновляет состояние';
+                }
+            }
+
+            check();
+            setInterval(check, 5000);
+        </script>
+    </body>
+</html>

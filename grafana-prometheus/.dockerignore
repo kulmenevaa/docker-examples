@@ -1,0 +1,8 @@
+*
+!Dockerfile
+!provisioning/
+!provisioning/**
+!dashboards/
+!dashboards/**
+!prometheus/
+!prometheus/**

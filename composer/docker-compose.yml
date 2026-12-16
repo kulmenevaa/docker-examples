@@ -1,0 +1,15 @@
+services:
+  composer:
+    build:
+      context: .
+      pull: true
+    init: true
+    user: "${COMPOSER_UID:-1000}:${COMPOSER_GID:-1000}"
+    working_dir: /app
+    volumes:
+      - "${COMPOSER_PROJECT_PATH:-./app}:/app"
+      - composer-cache:/tmp/composer-cache
+    command: ["--version"]
+
+volumes:
+  composer-cache:

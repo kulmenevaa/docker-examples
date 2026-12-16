@@ -1,0 +1,10 @@
+*
+!Dockerfile
+!provisioning/
+!provisioning/**
+!dashboards/
+!dashboards/**
+!loki/
+!loki/**
+!alloy/
+!alloy/**

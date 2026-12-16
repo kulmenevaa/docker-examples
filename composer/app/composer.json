@@ -1,0 +1,15 @@
+{
+    "name": "docker-examples/composer",
+    "description": "A minimal project for checking Composer with PHP CLI",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.2"
+    },
+    "scripts": {
+        "check": "@php check.php"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

@@ -1,0 +1,55 @@
+{
+    "uid": "docker-logs",
+    "title": "Docker logs",
+    "description": "Docker-логи из Loki, собранные Grafana Alloy.",
+    "schemaVersion": 39,
+    "version": 1,
+    "editable": true,
+    "tags": [
+        "docker",
+        "logs"
+    ],
+    "timezone": "browser",
+    "refresh": "5s",
+    "time": {
+        "from": "now-15m",
+        "to": "now"
+    },
+    "panels": [
+        {
+            "id": 5,
+            "type": "logs",
+            "title": "Docker-логи",
+            "gridPos": {
+                "x": 0,
+                "y": 0,
+                "w": 24,
+                "h": 16
+            },
+            "datasource": {
+                "type": "loki",
+                "uid": "loki"
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "datasource": {
+                        "type": "loki",
+                        "uid": "loki"
+                    },
+                    "expr": "{job=\"docker\"}",
+                    "queryType": "range",
+                    "maxLines": 1000
+                }
+            ],
+            "options": {
+                "showTime": true,
+                "showLabels": false,
+                "showCommonLabels": false,
+                "enableLogDetails": true,
+                "sortOrder": "Descending",
+                "wrapLogMessage": true
+            }
+        }
+    ]
+}

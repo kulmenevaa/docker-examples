@@ -1,0 +1,44 @@
+services:
+  mosquitto:
+    build:
+      context: .
+      target: mosquitto
+      pull: true
+    restart: unless-stopped
+    environment:
+      MQTT_USER: ${MQTT_USER:?Set MQTT_USER in .env}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:?Set MQTT_PASSWORD in .env}
+    ports:
+      - "${MQTT_PORT:-127.0.0.1:1883}:1883"
+    volumes:
+      - mosquitto-data:/mosquitto/data
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/mosquitto-healthcheck.sh"]
+      interval: 10s
+      timeout: 7s
+      retries: 5
+      start_period: 15s
+
+  mqtt-explorer:
+    build:
+      context: .
+      target: mqtt-explorer
+      pull: true
+    restart: unless-stopped
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+    environment:
+      MQTT_USER: ${MQTT_USER:?Set MQTT_USER in .env}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:?Set MQTT_PASSWORD in .env}
+      MQTT_EXPLORER_USERNAME: ${MQTT_UI_USER:?Set MQTT_UI_USER in .env}
+      MQTT_EXPLORER_PASSWORD: ${MQTT_UI_PASSWORD:?Set MQTT_UI_PASSWORD in .env}
+      PORT: "3000"
+    ports:
+      - "${MQTT_UI_PORT:-127.0.0.1:8089}:3000"
+    volumes:
+      - mqtt-explorer-data:/app/data
+
+volumes:
+  mosquitto-data:
+  mqtt-explorer-data:

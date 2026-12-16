@@ -1,0 +1,45 @@
+services:
+  grpc-server:
+    build:
+      context: .
+      target: grpc-server
+      pull: true
+    restart: unless-stopped
+    ports:
+      - "${GRPC_PORT:-127.0.0.1:50051}:50051"
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/server", "-healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  grpcui:
+    build:
+      context: .
+      target: grpcui
+      pull: true
+    restart: unless-stopped
+    depends_on:
+      grpc-server:
+        condition: service_healthy
+    command: ["-plaintext", "grpc-server:50051"]
+    ports:
+      - "${GRPC_UI_PORT:-127.0.0.1:8090}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  grpcurl:
+    profiles: ["tools"]
+    build:
+      context: .
+      target: grpcurl
+      pull: true
+    depends_on:
+      grpc-server:
+        condition: service_healthy
+

@@ -1,0 +1,12 @@
+*
+!Dockerfile
+!provisioning/
+!provisioning/**
+!dashboards/
+!dashboards/**
+!prometheus/
+!prometheus/**
+!loki/
+!loki/**
+!alloy/
+!alloy/**

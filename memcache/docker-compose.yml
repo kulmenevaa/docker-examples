@@ -1,0 +1,32 @@
+services:
+  memcached:
+    build:
+      context: .
+      target: memcached
+      pull: true
+    restart: unless-stopped
+    command: ["memcached", "-m", "${MEMCACHE_MEMORY_MB:-64}", "-c", "${MEMCACHE_MAX_CONNECTIONS:-1024}", "-U", "0"]
+    ports:
+      - "${MEMCACHE_PORT:-127.0.0.1:11211}:11211"
+    healthcheck:
+      test: ["CMD-SHELL", "printf 'version\r\nquit\r\n' | nc -w 2 127.0.0.1 11211 | grep -q '^VERSION '"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  phpcacheadmin:
+    build:
+      context: .
+      target: phpcacheadmin
+      pull: true
+    restart: unless-stopped
+    depends_on:
+      memcached:
+        condition: service_healthy
+    environment:
+      PCA_MEMCACHED_0_NAME: memcache-local
+      PCA_MEMCACHED_0_HOST: memcached
+      PCA_MEMCACHED_0_PORT: "11211"
+    ports:
+      - "${MEMCACHE_UI_PORT:-127.0.0.1:8087}:80"

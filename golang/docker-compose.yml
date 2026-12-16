@@ -1,0 +1,14 @@
+services:
+  golang:
+    build:
+      context: .
+      pull: true
+    restart: unless-stopped
+    ports:
+      - "${GOLANG_PORT:-127.0.0.1:8088}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
