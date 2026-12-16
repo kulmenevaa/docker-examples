@@ -1,0 +1,5 @@
+include:
+  - backend/gateway/docker-compose.yml
+  - backend/users/docker-compose.yml
+  - backend/events/docker-compose.yml
+  - frontend/docker-compose.yml

@@ -1,0 +1,85 @@
+services:
+  events-nginx:
+    build:
+      context: ..
+      dockerfile: .docker/nginx/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${EVENTS_PORT:-127.0.0.1:83}:80"
+    volumes:
+      - ./public:/var/www/html/public:ro
+      - events-storage:/var/www/html/storage:ro
+    depends_on:
+      - events-api
+    environment:
+      API_SERVICE_NAME: events-api
+    networks:
+      - events
+      - backend
+
+  events-api:
+    build:
+      context: ..
+      dockerfile: .docker/app/Dockerfile
+      args:
+        APP_ENV: "${APP_ENV:-local}"
+        STAGE: events
+    restart: unless-stopped
+    environment:
+      APP_ENV: "${APP_ENV:-local}"
+      RUN_MIGRATIONS: "true"
+      DB_HOST: events-mysql
+      DB_PORT: 3306
+      DB_DATABASE: '${EVENTS_DB_DATABASE:?Set EVENTS_DB_DATABASE in .env}'
+      DB_USERNAME: '${EVENTS_DB_USERNAME:?Set EVENTS_DB_USERNAME in .env}'
+      DB_PASSWORD: '${EVENTS_DB_PASSWORD:?Set EVENTS_DB_PASSWORD in .env}'
+      USERS_AUTH_HOST: users-nginx:80
+    volumes:
+      - type: bind
+        source: ./.env
+        target: /var/www/html/.env
+        bind:
+          create_host_path: false
+      - events-storage:/var/www/html/storage
+      - ./public:/var/www/html/public
+    depends_on:
+      events-mysql:
+        condition: service_healthy
+    networks:
+      - events
+      - backend
+
+  events-mysql:
+    image: mysql:8
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: '${EVENTS_DB_DATABASE:?Set EVENTS_DB_DATABASE in .env}'
+      MYSQL_USER: '${EVENTS_DB_USERNAME:?Set EVENTS_DB_USERNAME in .env}'
+      MYSQL_PASSWORD: '${EVENTS_DB_PASSWORD:?Set EVENTS_DB_PASSWORD in .env}'
+      MYSQL_ROOT_PASSWORD: '${EVENTS_DB_ROOT_PASSWORD:?Set EVENTS_DB_ROOT_PASSWORD in .env}'
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mysql --host=127.0.0.1
+          --user="$${MYSQL_USER}"
+          --password="$${MYSQL_PASSWORD}"
+          --database="$${MYSQL_DATABASE}"
+          --execute="SELECT 1" > /dev/null
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    volumes:
+      - 'events-mysql-data:/var/lib/mysql'
+      - 'events-mysql-logs:/var/log/mysql'
+    networks:
+      - events
+
+volumes:
+  events-mysql-data:
+  events-mysql-logs:
+  events-storage:
+networks:
+  events: {}
+  backend: {}

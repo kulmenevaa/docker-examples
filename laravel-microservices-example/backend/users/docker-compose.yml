@@ -1,0 +1,99 @@
+services:
+  users-nginx:
+    build:
+      context: ..
+      dockerfile: .docker/nginx/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${USERS_PORT:-127.0.0.1:84}:80"
+    volumes:
+      - ./public:/var/www/html/public:ro
+      - users-storage:/var/www/html/storage:ro
+    depends_on:
+      - users-api
+    environment:
+      API_SERVICE_NAME: users-api
+    networks:
+      - users
+      - backend
+
+  users-api:
+    build:
+      context: ..
+      dockerfile: .docker/app/Dockerfile
+      args:
+        APP_ENV: "${APP_ENV:-local}"
+        STAGE: users
+    restart: unless-stopped
+    environment:
+      APP_ENV: "${APP_ENV:-local}"
+      RUN_MIGRATIONS: "true"
+      DB_HOST: users-mysql
+      DB_PORT: 3306
+      DB_DATABASE: '${USERS_DB_DATABASE:?Set USERS_DB_DATABASE in .env}'
+      DB_USERNAME: '${USERS_DB_USERNAME:?Set USERS_DB_USERNAME in .env}'
+      DB_PASSWORD: '${USERS_DB_PASSWORD:?Set USERS_DB_PASSWORD in .env}'
+    volumes:
+      - type: bind
+        source: ./.env
+        target: /var/www/html/.env
+        bind:
+          create_host_path: false
+      - users-storage:/var/www/html/storage
+      - ./public:/var/www/html/public
+    depends_on:
+      users-mysql:
+        condition: service_healthy
+    networks:
+      - users
+
+  users-mysql:
+    image: mysql:8
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: '${USERS_DB_DATABASE:?Set USERS_DB_DATABASE in .env}'
+      MYSQL_USER: '${USERS_DB_USERNAME:?Set USERS_DB_USERNAME in .env}'
+      MYSQL_PASSWORD: '${USERS_DB_PASSWORD:?Set USERS_DB_PASSWORD in .env}'
+      MYSQL_ROOT_PASSWORD: '${USERS_DB_ROOT_PASSWORD:?Set USERS_DB_ROOT_PASSWORD in .env}'
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mysql --host=127.0.0.1
+          --user="$${MYSQL_USER}"
+          --password="$${MYSQL_PASSWORD}"
+          --database="$${MYSQL_DATABASE}"
+          --execute="SELECT 1" > /dev/null
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    volumes:
+      - 'users-mysql-data:/var/lib/mysql'
+      - 'users-mysql-logs:/var/log/mysql'
+    networks:
+      - users
+
+  users-phpmyadmin:
+    image: phpmyadmin:5.2-apache
+    profiles:
+      - tools
+    restart: unless-stopped
+    ports:
+      - '${PHPMYADMIN_PORT:-127.0.0.1:8081}:80'
+    environment:
+      PMA_HOST: users-mysql
+      PMA_PORT: 3306
+    depends_on:
+      users-mysql:
+        condition: service_healthy
+    networks:
+      - users
+
+volumes:
+  users-mysql-data:
+  users-mysql-logs:
+  users-storage:
+networks:
+  users: {}
+  backend: {}

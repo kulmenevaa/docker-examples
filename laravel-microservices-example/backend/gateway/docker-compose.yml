@@ -1,0 +1,47 @@
+services:
+  gateway-nginx:
+    build:
+      context: ..
+      dockerfile: .docker/nginx/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${GATEWAY_PORT:-127.0.0.1:81}:80"
+    volumes:
+      - ./public:/var/www/html/public:ro
+      - gateway-storage:/var/www/html/storage:ro
+    depends_on:
+      - gateway-api
+    environment:
+      API_SERVICE_NAME: gateway-api
+    networks:
+      - gateway
+
+  gateway-api:
+    build:
+      context: ..
+      dockerfile: .docker/app/Dockerfile
+      args:
+        APP_ENV: "${APP_ENV:-local}"
+        STAGE: gateway
+    restart: unless-stopped
+    environment:
+      APP_ENV: "${APP_ENV:-local}"
+      USERS_SERVICE_HOST: users-nginx:80
+      EVENTS_SERVICE_HOST: events-nginx:80
+    volumes:
+      - type: bind
+        source: ./.env
+        target: /var/www/html/.env
+        bind:
+          create_host_path: false
+      - gateway-storage:/var/www/html/storage
+      - ./public:/var/www/html/public
+    networks:
+      - gateway
+      - backend
+
+volumes:
+  gateway-storage:
+networks:
+  gateway: {}
+  backend: {}
