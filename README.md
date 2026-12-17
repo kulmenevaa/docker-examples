@@ -17,9 +17,9 @@
 | [golang](golang/README.md) | `127.0.0.1:8088` | [Проверка Go](http://127.0.0.1:8088) |
 | [eclipse-mosquitto](eclipse-mosquitto/README.md) | `127.0.0.1:1883` | [MQTT Explorer](http://127.0.0.1:8089) |
 | [grpc](grpc/README.md) | `127.0.0.1:50051` | [grpcui](http://127.0.0.1:8090) |
-| [grafana-prometheus](grafana-prometheus/README.md) | Prometheus: `127.0.0.1:9091` | [Grafana: графики метрик](http://127.0.0.1:3001) |
-| [grafana-loki](grafana-loki/README.md) | Loki: `3100`, Alloy: `12345` на `127.0.0.1` | [Grafana: логи](http://127.0.0.1:3002) |
-| [grafana-all](grafana-all/README.md) | Prometheus: `9093`, Loki: `3101`, Alloy: `12346` на `127.0.0.1` | [Grafana: метрики и логи](http://127.0.0.1:3003) |
+| [grafana/prometheus](grafana/prometheus/README.md) | Prometheus: `127.0.0.1:9091` | [Grafana: графики метрик](http://127.0.0.1:3001) |
+| [grafana/loki](grafana/loki/README.md) | Loki: `3100`, Alloy: `12345` на `127.0.0.1` | [Grafana: логи](http://127.0.0.1:3002) |
+| [grafana/all](grafana/all/README.md) | Prometheus: `9093`, Loki: `3101`, Alloy: `12346` на `127.0.0.1` | [Grafana: метрики и логи](http://127.0.0.1:3003) |
 | [composer](composer/README.md) | PHP CLI и Composer для подключённого проекта | `docker compose run --rm composer --version` |
 
 В каждой папке есть `Dockerfile`, `docker-compose.yml`, `.env.example`, локальный `.env` и README с учётными данными. Файлы `.env` исключены из Git и контекста сборки. Порты комплектов между собой не пересекаются.
@@ -41,5 +41,7 @@ docker compose up -d --build --wait
 Composer запускается отдельной CLI-командой: из папки `composer` выполни `docker compose build`, затем `docker compose run --rm composer install`. Остальные комплекты запускаются командой `up` выше.
 
 Три комплекта Grafana независимы: у каждого свои volumes, порты и настройки входа. Их можно запускать одновременно.
+
+Результаты проверки образов и найденные уязвимости: [SECURITY_AUDIT.md](SECURITY_AUDIT.md).
 
 Дополнительный проект: [Laravel microservices example](laravel-microservices-example/README.md).

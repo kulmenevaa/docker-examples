@@ -5,7 +5,7 @@
 Из корня репозитория:
 
 ```bash
-cd grafana-loki
+cd grafana/loki
 cp -n .env.example .env
 docker compose up -d --build --wait
 ```
@@ -26,7 +26,7 @@ docker compose up -d --build --wait
 3. Для поиска открой **Explore**, выбери источник **Loki** и выполни `{job="docker"}`.
 4. Только логи Grafana: `{job="docker", service="grafana"}`.
 
-Проверка из папки `grafana-loki`:
+Проверка из папки `grafana/loki`:
 
 ```bash
 curl --fail http://127.0.0.1:3100/ready
@@ -54,6 +54,6 @@ docker compose down
 
 `down` сохраняет данные; `down -v` удаляет настройки, логи и позиции чтения. Образы используют `latest`, обновления проверяются при сборке. Порты опубликованы на `127.0.0.1`, `.env` исключён из Git и контекста сборки.
 
-Другие независимые варианты: [графики метрик](../grafana-prometheus/README.md), [метрики и логи вместе](../grafana-all/README.md).
+Другие независимые варианты: [графики метрик](../prometheus/README.md), [метрики и логи вместе](../all/README.md).
 
 Документация: <https://grafana.com/docs/loki/latest/setup/install/docker/>, <https://grafana.com/docs/alloy/latest/reference/components/loki/loki.source.docker/>.

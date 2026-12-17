@@ -1,5 +1,8 @@
 FROM php:latest AS php-cli
 
+RUN apt-get purge -y --auto-remove $PHPIZE_DEPS \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 COPY app/worker.php ./worker.php
 

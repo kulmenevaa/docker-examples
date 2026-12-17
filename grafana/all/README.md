@@ -5,7 +5,7 @@ Grafana с готовыми источниками данных Prometheus и Lo
 Из корня репозитория:
 
 ```bash
-cd grafana-all
+cd grafana/all
 cp -n .env.example .env
 docker compose up -d --build --wait
 ```
@@ -43,7 +43,7 @@ Loki использует локальное файловое хранилище
 
 ## Проверка из терминала
 
-Команды выполняются из папки `grafana-all`:
+Команды выполняются из папки `grafana/all`:
 
 ```bash
 curl --fail http://127.0.0.1:3003/api/health
@@ -70,4 +70,4 @@ docker compose down
 
 Документация: <https://grafana.com/docs/grafana/latest/administration/provisioning/>, <https://grafana.com/docs/loki/latest/setup/install/docker/>, <https://grafana.com/docs/alloy/latest/reference/components/loki/loki.source.docker/>.
 
-Другие независимые варианты: [только графики метрик](../grafana-prometheus/README.md), [только логи](../grafana-loki/README.md).
+Другие независимые варианты: [только графики метрик](../prometheus/README.md), [только логи](../loki/README.md).

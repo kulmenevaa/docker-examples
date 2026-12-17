@@ -5,7 +5,7 @@
 Из корня репозитория:
 
 ```bash
-cd grafana-prometheus
+cd grafana/prometheus
 cp -n .env.example .env
 docker compose up -d --build --wait
 ```
@@ -20,7 +20,7 @@ docker compose up -d --build --wait
 
 На dashboard оба статуса должны показывать **OK**, а графики памяти и CPU — данные. Для CPU требуется несколько измерений. В Prometheus запрос `up` должен возвращать два значения `1`.
 
-Проверка из папки `grafana-prometheus`:
+Проверка из папки `grafana/prometheus`:
 
 ```bash
 curl --fail http://127.0.0.1:3001/api/health
@@ -41,6 +41,6 @@ docker compose down
 
 `down` сохраняет данные; `down -v` удаляет настройки и метрики. Образы используют `latest`, обновления проверяются при сборке. Порты опубликованы на `127.0.0.1`, `.env` исключён из Git и контекста сборки.
 
-Другие независимые варианты: [только логи](../grafana-loki/README.md), [метрики и логи вместе](../grafana-all/README.md).
+Другие независимые варианты: [только логи](../loki/README.md), [метрики и логи вместе](../all/README.md).
 
 Документация: <https://grafana.com/docs/grafana/latest/administration/provisioning/>.
