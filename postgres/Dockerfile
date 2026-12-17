@@ -1,4 +1,5 @@
-FROM postgres:latest AS postgres
+ARG POSTGRES_VERSION=latest
+FROM postgres:${POSTGRES_VERSION} AS postgres
 
 FROM dpage/pgadmin4:latest AS pgadmin
 

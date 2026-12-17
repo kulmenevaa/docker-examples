@@ -3,6 +3,8 @@ services:
     build:
       context: .
       target: postgres
+      args:
+        POSTGRES_VERSION: ${POSTGRES_VERSION:-latest}
       pull: true
     restart: unless-stopped
     environment:
@@ -51,4 +53,5 @@ services:
 
 volumes:
   postgres-data:
+    name: "${POSTGRES_VERSION:+${COMPOSE_PROJECT_NAME}-}${POSTGRES_VERSION:-postgres}-data"
   pgadmin-data:

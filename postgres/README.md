@@ -1,6 +1,6 @@
 # PostgreSQL + pgAdmin
 
-PostgreSQL с хранением данных в volume `postgres-data` и pgAdmin с заранее добавленным сервером `postgres`. Настройки pgAdmin хранятся в отдельном volume.
+PostgreSQL и pgAdmin с заранее добавленным сервером `postgres`. Данные PostgreSQL и настройки pgAdmin хранятся в отдельных томах.
 
 Из корня репозитория:
 
@@ -20,9 +20,11 @@ docker compose up -d --build --wait
 
 Вход в pgAdmin: `admin@example.com` / `pgadmin-local-password`. В дереве `Local` уже добавлен сервер `postgres`; пароль подключения передаётся через файл pgpass. Адрес, база и пользователь настраиваются автоматически при старте pgAdmin из `.env`.
 
-`POSTGRES_*` создают базу и пользователя при первом запуске с пустым volume. `PGADMIN_EMAIL` и `PGADMIN_PASSWORD` создают учётную запись pgAdmin при первом запуске. Для существующих данных меняй пользователей и пароли в самих сервисах и синхронизируй `.env`.
+`POSTGRES_DB`, `POSTGRES_USER` и `POSTGRES_PASSWORD` задают базу, пользователя и пароль при первом запуске с пустым volume. `PGADMIN_EMAIL` и `PGADMIN_PASSWORD` создают учётную запись pgAdmin при первом запуске. Для существующих данных меняй пользователей и пароли в самих сервисах и синхронизируй `.env`.
 
-Оба базовых образа используют `latest`, обновления проверяются при сборке. Volume PostgreSQL монтируется в `/var/lib/postgresql`, как требует актуальный официальный образ.
+Тег образа PostgreSQL задаётся через `POSTGRES_VERSION` в `.env`, например `POSTGRES_VERSION=18`. Если значение пустое или переменная отсутствует, используется `postgres:latest`. pgAdmin использует `dpage/pgadmin4:latest`. Обновления проверяются при сборке. Volume PostgreSQL монтируется в `/var/lib/postgresql`.
+
+Если `POSTGRES_VERSION` задана, имя тома PostgreSQL имеет формат `<проект>-<версия>-data`, например `postgres-18-data`. При пустой или отсутствующей `POSTGRES_VERSION` используется том `postgres-data`. Если при смене тега Docker создаст новый том, данные из предыдущего тома нужно перенести отдельно.
 
 ```bash
 docker compose ps
